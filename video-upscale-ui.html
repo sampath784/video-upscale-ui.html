@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Video Upscale UI — Mockup</title>
+<style>
+  :root{
+    --bg:#0f1724; --card:#0b1220; --muted:#9aa6b2; --accent:#7dd3fc;
+    --glass: rgba(255,255,255,0.03);
+    font-family: Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+  }
+  body{margin:0;background:linear-gradient(180deg,#071022 0%, #0b1220 100%);color:#e6eef6}
+  .app{max-width:1100px;margin:36px auto;padding:28px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;box-shadow:0 8px 30px rgba(2,6,23,0.6);}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+  .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#0ea5a4,#0369a1);display:flex;align-items:center;justify-content:center;font-weight:700}
+  h1{font-size:20px;margin:0}
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+  .layout{display:grid;grid-template-columns:420px 1fr;gap:18px;margin-top:18px}
+  .card{background:var(--card);padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+  .uploader{height:220px;border-radius:8px;border:2px dashed rgba(255,255,255,0.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;background:var(--glass)}
+  .uploader.drag{background:rgba(125,211,252,0.03);border-color:rgba(125,211,252,0.18)}
+  .uploader input{display:none}
+  .small{font-size:12px;color:var(--muted)}
+  .preview{margin-top:12px;display:flex;gap:10px;align-items:center}
+  .thumb{width:120px;height:68px;border-radius:6px;overflow:hidden;background:#061025;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;border:1px solid rgba(255,255,255,0.02)}
+  .meta{flex:1}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  select,input[type=range],input[type=number]{width:100%;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit}
+  .row{display:flex;gap:10px}
+  .row > *{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,#0369a1,#0ea5a4);border:none;color:#021724;font-weight:600;cursor:pointer}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+  .advanced{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:right}
+  .status{margin-top:12px;padding:8px;border-radius:8px;background:rgba(0,0,0,0.25);font-size:13px;color:var(--muted)}
+  .hint{font-size:12px;color:#9aa6b2;margin-top:8px}
+</style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Video Upscale UI Mockup">
+    <header>
+      <div class="logo">VU</div>
+      <div>
+        <h1>Video Upscale — Mockup</h1>
+        <p class="lead">Prototype UI for local video processing. Not affiliated with Topaz. No login, no proprietary code.</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Left column: uploader + presets -->
+      <div class="card" id="left">
+        <div id="dropZone" class="uploader" tabindex="0">
+          <div style="font-size:16px;font-weight:600">Drop a video or click to select</div>
+          <div class="small">Supported: mp4, mov, mkv, webm — max 2 GB (browser limits)</div>
+          <input id="fileInput" type="file" accept="video/*" />
+        </div>
+
+        <div class="preview" id="previewArea" style="display:none">
+          <div class="thumb" id="thumb">Preview</div>
+          <div class="meta">
+            <div id="filename" style="font-weight:600"></div>
+            <div class="small" id="filesize"></div>
+            <div class="hint">Tip: this mockup sends the file to your backend for processing.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="preset">Preset</label>
+          <select id="preset">
+            <option value="default">Default (Balanced)</option>
+            <option value="high-quality">High Quality</option>
+            <option value="fast">Fast</option>
+            <option value="conservative">Conservative</option>
+          </select>
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="scale">Scale</label>
+          <select id="scale">
+            <option value="2">2x</option>
+            <option value="4">4x</option>
+            <option value="1.5">1.5x</option>
+          </select>
+        </div>
+
+        <div class="advanced">
+          <div>
+            <label for="model">AI Model</label>
+            <select id="model">
+              <option value="realesrgan">Real-ESRGAN (example)</option>
+              <option value="edsr">EDSR</option>
+              <option value="swin">SwinIR</option>
+            </select>
+          </div>
+          <div>
+            <label for="denoise">Denoise Strength</label>
+            <input id="denoise" type="range" min="0" max="10" step="1" value="2" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="row">
+          <button id="processBtn" class="btn">Process</button>
+          <button id="clearBtn" class="btn ghost">Clear</button>
+        </div>
+
+        <div class="status" id="status" aria-live="polite" style="display:none">Idle</div>
+      </div>
+
+      <!-- Right column: preview / logs -->
+      <div class="card" id="right">
+        <label>Preview / Logs</label>
+        <div style="margin-top:8px">
+          <video id="videoPreview" controls style="width:100%;max-height:420px;background:#000;border-radius:6px;display:none"></video>
+          <div id="log" class="status" style="margin-top:12px;white-space:pre-wrap;max-height:300px;overflow:auto">No activity yet.</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label>Output Options</label>
+          <div style="margin-top:8px" class="row">
+            <select id="format">
+              <option value="mp4">MP4 (H.264)</option>
+              <option value="webm">WebM (VP9)</option>
+            </select>
+            <input id="crf" type="number" min="10" max="40" value="23" />
+          </div>
+          <div class="hint">This mockup expects a backend to handle encoding/upscaling and return a processed file or URL.</div>
+        </div>
+
+        <footer>
+          <small>Local mockup • No login • Connect your own backend at <code>/process</code>.</small>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const previewArea = document.getElementById('previewArea');
+  const thumb = document.getElementById('thumb');
+  const filenameEl = document.getElementById('filename');
+  const filesizeEl = document.getElementById('filesize');
+  const videoPreview = document.getElementById('videoPreview');
+  const log = document.getElementById('log');
+  const status = document.getElementById('status');
+  const processBtn = document.getElementById('processBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  let selectedFile = null;
+
+  function humanFileSize(size) {
+    if (size === 0) return '0 B';
+    const i = Math.floor(Math.log(size) / Math.log(1024));
+    return (size / Math.pow(1024, i)).toFixed(2) * 1 + ' ' + ['B', 'KB', 'MB', 'GB', 'TB'][i];
+  }
+
+  function showFile(file) {
+    selectedFile = file;
+    previewArea.style.display = 'flex';
+    filenameEl.textContent = file.name;
+    filesizeEl.textContent = humanFileSize(file.size);
+    // create thumbnail by loading small video frame (may not work cross-browser for large files)
+    const url = URL.createObjectURL(file);
+    thumb.textContent = '';
+    const sample = document.createElement('video');
+    sample.preload = 'metadata';
+    sample.src = url;
+    sample.muted = true;
+    sample.playsInline = true;
+    sample.addEventListener('loadeddata', () => {
+      // show the video in preview area
+      videoPreview.style.display = 'block';
+      videoPreview.src = url;
+      videoPreview.load();
+      logMessage('Loaded file for preview.');
+    });
+    // fallback thumb text
+    thumb.textContent = 'Video';
+  }
+
+  function clearSelection() {
+    selectedFile = null;
+    previewArea.style.display = 'none';
+    videoPreview.style.display = 'none';
+    videoPreview.src = '';
+    document.getElementById('fileInput').value = '';
+    logMessage('Cleared selection.');
+    status.style.display = 'none';
+  }
+
+  function logMessage(msg) {
+    const time = new Date().toLocaleTimeString();
+    log.textContent = `[${time}] ${msg}\n` + log.textContent;
+  }
+
+  // drag/drop
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('drag');
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+  fileInput.addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) handleFile(f);
+  });
+
+  function handleFile(file) {
+    if (!file.type.startsWith('video/')) {
+      alert('Please select a video file.');
+      return;
+    }
+    // simple size limit for demo (2GB)
+    if (file.size > 2 * 1024 * 1024 * 1024) {
+      alert('File too large for browser demo (limit 2 GB). Use a smaller file.');
+      return;
+    }
+    showFile(file);
+  }
+
+  // Process button behavior (this is the placeholder where you'd send file to backend)
+  processBtn.addEventListener('click', async () => {
+    if (!selectedFile) { alert('Select a video first.'); return; }
+    const preset = document.getElementById('preset').value;
+    const scale = document.getElementById('scale').value;
+    const model = document.getElementById('model').value;
+    const denoise = document.getElementById('denoise').value;
+    const format = document.getElementById('format').value;
+    const crf = document.getElementById('crf').value;
+
+    status.style.display = 'block';
+    status.textContent = 'Preparing upload...';
+    logMessage('Preparing to upload file to backend for processing.');
+
+    // Build form data
+    const fd = new FormData();
+    fd.append('video', selectedFile, selectedFile.name);
+    fd.append('preset', preset);
+    fd.append('scale', scale);
+    fd.append('model', model);
+    fd.append('denoise', denoise);
+    fd.append('format', format);
+    fd.append('crf', crf);
+
+    // IMPORTANT:
+    // Replace the fetch URL below with your server's processing endpoint.
+    // Your server should accept multipart/form-data, run upscaling/encoding (e.g., Real-ESRGAN + FFmpeg),
+    // and return either a direct file download or a URL to the processed video.
+    //
+    // Example (commented out to avoid accidental requests):
+    /*
+    try {
+      status.textContent = 'Uploading...';
+      const resp = await fetch('/process', { method: 'POST', body: fd });
+      if (!resp.ok) throw new Error('Server returned ' + resp.status);
+      // If server returns JSON with a download URL:
+      const json = await resp.json();
+      logMessage('Processing started on server. Job ID: ' + (json.jobId||'n/a'));
+      status.textContent = 'Processing on server. Job ID: ' + (json.jobId||'n/a');
+      // You may poll /status/<jobId> or wait for server push (websocket) etc.
+    } catch (err) {
+      logMessage('Upload failed: ' + err.message);
+      status.textContent = 'Upload failed';
+    }
+    */
+
+    // For this mockup we just simulate progress:
+    simulateProcess();
+  });
+
+  clearBtn.addEventListener('click', clearSelection);
+
+  function simulateProcess(){
+    status.textContent = 'Uploading (simulated)...';
+    logMessage('Simulating upload & processing (no server).');
+    let step = 0;
+    const messages = [
+      'Upload complete.',
+      'Queued for processing.',
+      'Running AI model (this may take time)...',
+      'Encoding output (FFmpeg).',
+      'Finalizing and saving.'
+    ];
+    const timer = setInterval(() => {
+      if (step < messages.length){
+        status.textContent = messages[step];
+        logMessage(messages[step]);
+        step++;
+      } else {
+        clearInterval(timer);
+        status.textContent = 'Done (simulated). Download ready.';
+        logMessage('Processing finished (simulated).');
+        // For demo, create a fake downloadable blob from the original file name:
+        const blob = new Blob([ 'This is a simulated output placeholder' ], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (selectedFile ? selectedFile.name.replace(/\.[^/.]+$/,'') : 'output') + '_upscaled.txt';
+        a.textContent = 'Download simulated output';
+        a.style.display = 'inline-block';
+        a.style.marginTop = '8px';
+        a.className = 'btn';
+        document.getElementById('right').appendChild(a);
+      }
+    }, 900);
+  }
+
+})();
+</script>
+</body>
+</html>
